@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>O-to-Z base 26 converter</title>
+<meta name="claude:search" content="A two-way converter between base 10 and a letter-only base 26 where O is zero, A to N are 1 to 14 and P to Z are 15 to 25. Type a number or letters to see the other form.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;--bg:#e9eef6;--card:#fff;--ink:#17233d;--mute:#53607a;--hi:#2745c7}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#111a2e;--card:#1b2742;--ink:#eef2fb;--mute:#a9b5d0;--hi:#9db0ff}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111a2e;--card:#1b2742;--ink:#eef2fb;--mute:#a9b5d0;--hi:#9db0ff}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:34rem;margin:auto;padding:2rem 1rem}
+h1{font-size:1.5rem;margin:0 0 1.5rem}
+input{width:100%;font:1.5rem system-ui,sans-serif;padding:.6rem;border:2px solid var(--hi);border-radius:6px;background:var(--card);color:var(--ink)}
+output{display:block;font:700 clamp(2.5rem,12vw,4.5rem)/1.2 Georgia,serif;color:var(--hi);overflow-wrap:anywhere;margin:1rem 0}
+p{color:var(--mute);overflow-wrap:anywhere}
+ol{display:grid;grid-template-columns:repeat(auto-fill,minmax(3.5rem,1fr));gap:4px;list-style:none;padding:0}
+li{background:var(--card);text-align:center;padding:.3rem;border-radius:4px;color:var(--mute)}
+li b{display:block;font:700 1.4rem Georgia,serif;color:var(--ink)}
+</style>
+</head>
+<body>
+<main>
+<h1>O-to-Z base 26 converter</h1>
+<h2>Base 10 to base 26</h2>
+<label for="n">Whole number (0 or more)</label>
+<input id="n" inputmode="numeric" value="26" autocomplete="off">
+<output id="out" for="n" aria-live="polite"></output>
+<p id="work"></p>
+<h2>Base 26 to base 10</h2>
+<label for="l">Letters (A to Z, with O as zero)</label>
+<input id="l" value="AO" autocomplete="off" autocapitalize="characters" spellcheck="false">
+<output id="dec" for="l" aria-live="polite"></output>
+<p id="msg"></p>
+<h2>Symbol values</h2>
+<ol id="key"></ol>
+</main>
+<script>
+const S="OABCDEFGHIJKLMNPQRSTUVWXYZ";
+const n=document.getElementById("n"),out=document.getElementById("out"),work=document.getElementById("work");
+function convert(){
+  const t=n.value.replace(/[,\s]/g,"");
+  if(!/^\d{1,300}$/.test(t)){out.textContent="";work.textContent=t?"Enter digits only, up to 300 of them.":"Type a number to convert it.";return}
+  let v=BigInt(t),d=[];
+  do{d.unshift(Number(v%26n));v/=26n}while(v>0n);
+  out.textContent=d.map(x=>S[x]).join("");
+  work.textContent=d.length>8?d.length+" digits long.":d.map((x,i)=>x+" × "+(26n**BigInt(d.length-1-i))).join(" + ")+" = "+BigInt(t);
+}
+[...S].forEach((c,i)=>{const li=document.createElement("li"),b=document.createElement("b");b.textContent=c;li.append(b,String(i));document.getElementById("key").append(li)});
+const l=document.getElementById("l"),dec=document.getElementById("dec"),msg=document.getElementById("msg");
+function back(){
+  const t=l.value.replace(/\s/g,"").toUpperCase();
+  if(!/^[A-Z]{1,200}$/.test(t)){dec.textContent="";msg.textContent=t?"Use letters A to Z only, up to 200 of them. For zero, type the letter O.":"Type some letters to convert them.";return}
+  let v=0n;
+  for(const c of t)v=v*26n+BigInt(S.indexOf(c));
+  dec.textContent=String(v);msg.textContent="";
+}
+l.addEventListener("input",back);
+back();
+n.addEventListener("input",convert);
+convert();
+</script>
+</body>
+</html>
